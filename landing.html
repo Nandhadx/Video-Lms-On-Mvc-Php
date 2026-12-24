@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video LMS | Video courses that check understanding</title>
+<meta name="description" content="A learning platform for admins, instructors and students, with questions inside video lessons, progress tracking and certificates.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f7f8fc;--card:#fff;--ink:#161a33;--soft:#565c7d;--line:#dde0ee;--admin:#6a3fd1;--teach:#08756b;--learn:#a85400;--dot:#ffc233}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#10132a;--card:#191d3a;--ink:#eef0fb;--soft:#aab0d3;--line:#303660;--admin:#b39bff;--teach:#5fd6c8;--learn:#ffb266}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.6 Figtree,system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.1;margin:0 0 .6rem}
+h1{font-size:clamp(2.4rem,7vw,4.6rem);font-weight:800;letter-spacing:-.02em;max-width:15ch}
+h2{font-size:clamp(1.8rem,4vw,2.6rem);font-weight:800}
+h3{font-size:1.2rem}
+p{margin:0 0 1rem;max-width:62ch}
+a{color:inherit}
+a:focus-visible{outline:3px solid var(--dot);outline-offset:3px}
+.wrap{width:min(1080px,100% - 2.5rem);margin:auto}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:1.25rem;padding:1.1rem 0}
+nav strong{margin-right:auto;font:800 1.25rem "Bricolage Grotesque",system-ui,sans-serif}
+nav a{text-decoration:none;font-weight:600}
+.btn{display:inline-block;padding:.75rem 1.3rem;border:2px solid var(--ink);border-radius:8px;font-weight:600;text-decoration:none}
+.btn.main{background:var(--ink);color:var(--bg)}
+.hero{padding:3.5rem 0 4rem}
+.hero p{font-size:1.2rem;color:var(--soft)}
+.actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.5rem}
+.player{margin-top:3rem;background:#161a33;color:#fff;border:1px solid var(--line);border-radius:16px;padding:clamp(1.25rem,4vw,2.5rem)}
+.question{background:#fff;color:#161a33;border-radius:10px;padding:1.2rem;max-width:380px;margin:0 auto 2.5rem}
+.question span{display:block;border:2px solid #dde0ee;border-radius:6px;padding:.35rem .7rem;margin-top:.5rem}
+.question span.pick{border-color:#08756b;background:#e3f6f3}
+.bar{position:relative;height:8px;border-radius:8px;background:linear-gradient(90deg,var(--dot) 46%,#454b75 46%)}
+.bar i{position:absolute;top:-5px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#fff;border:4px solid var(--dot)}
+.player small{display:block;margin-top:1rem;color:#c3c8ea}
+section{padding:3.5rem 0;border-top:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1rem;margin-top:1.75rem}
+.card{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c,var(--ink));border-radius:10px;padding:1.4rem}
+.card p{color:var(--soft)}
+.card a{font-weight:600;color:var(--c)}
+.admin{--c:var(--admin)}.teach{--c:var(--teach)}.learn{--c:var(--learn)}
+.flow h2{color:var(--c)}
+ol{list-style:none;counter-reset:s;margin:1.75rem 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 2.5rem}
+li{counter-increment:s;position:relative;padding:0 0 1.5rem 3.4rem}
+li::before{content:counter(s);position:absolute;left:0;top:0;width:2.3rem;height:2.3rem;border-radius:50%;border:2px solid var(--c);color:var(--c);display:grid;place-items:center;font-weight:600}
+li b{display:block}
+li span{color:var(--soft)}
+footer{border-top:1px solid var(--line);padding:2rem 0;color:var(--soft)}
+
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:3rem;align-items:center;padding:3rem 0 4.5rem}
+.hero h1{font-size:clamp(2.5rem,5.4vw,4.3rem)}
+.player{margin:0;box-shadow:0 30px 60px -30px #161a3399}
+.question{max-width:none;margin:0 0 2rem}
+.question button{display:block;width:100%;text-align:left;font:inherit;background:#fff;color:#161a33;border:2px solid #dde0ee;border-radius:8px;padding:.55rem .8rem;margin-top:.55rem;cursor:pointer}
+.question button:hover{border-color:#161a33}
+.question button:focus-visible{outline:3px solid var(--dot);outline-offset:2px}
+.question button.ok{border-color:#08756b;background:#e3f6f3}
+.question button.no{border-color:#b3261e;background:#fdeceb}
+.question p{margin:.8rem 0 0;font-weight:600;min-height:1.7em}
+.bar{background:#454b75}.bar b{position:absolute;inset:0 auto 0 0;width:46%;border-radius:8px;background:var(--dot);transition:width .6s}
+.handoff{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:1.75rem}
+.handoff div{border-top:4px solid var(--c);padding-top:.8rem}.handoff b{display:block;color:var(--c)}
+.flow .wrap{display:grid;grid-template-columns:1fr 1.5fr;gap:3rem;align-items:start}
+.flow header{position:sticky;top:2rem}.flow header p{color:var(--soft)}
+ol{display:block;margin:0}
+li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem 1.2rem;margin:0 0 .9rem 3.4rem}
+li::before{left:-3.4rem;top:.8rem;background:var(--c);color:var(--bg)}
+li:not(:last-child)::after{content:"";position:absolute;left:calc(-2.25rem - 2px);top:3.1rem;bottom:-1.7rem;width:2px;background:var(--c);opacity:.35}
+.cta{background:#161a33;color:#fff;border-radius:20px;padding:clamp(1.75rem,5vw,3.5rem);margin:1rem auto 4rem}
+.cta .btn{border-color:#fff}.cta .btn.main{background:#fff;color:#161a33}
+@media (max-width:820px){
+ .hero,.flow .wrap{grid-template-columns:1fr;gap:2rem}
+ .flow header{position:static}
+ .handoff{grid-template-columns:1fr 1fr}
+ nav{gap:.4rem 1.1rem}nav strong{width:calc(100% - 7rem)}nav .btn{order:-1;margin-left:auto;order:0;padding:.4rem .9rem}
+ nav a:not(.btn){order:1;padding:.5rem 0}
+}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <nav aria-label="Main">
+    <strong>Video LMS</strong>
+    <a href="#users">Who uses it</a>
+    <a href="#admin">Admin</a>
+    <a href="#instructor">Instructor</a>
+    <a href="#student">Student</a>
+    <a class="btn" href="login">Log in</a>
+  </nav>
+</header>
+<main>
+  <div class="wrap hero">
+    <div>
+    <h1>Video lessons that ask questions back</h1>
+    <p>Video LMS is an online course platform. Questions appear at set moments in a video, so students show what they understood before moving on.</p>
+    <div class="actions">
+      <a class="btn main" href="register">Start learning</a>
+      <a class="btn" href="register/instructor">Teach on Video LMS</a>
+    </div>
+    </div>
+    <div class="player">
+      <div class="question"><b>Try it: which colour do blue and yellow make?</b>
+        <button type="button">Orange</button><button type="button" data-ok>Green</button><button type="button">Purple</button>
+        <p role="status"></p></div>
+      <div class="bar" aria-hidden="true"><b></b><i style="left:22%"></i><i style="left:46%"></i><i style="left:78%"></i></div>
+      <small>Required questions stop students from skipping ahead.</small>
+    </div>
+  </div>
+
+  <section id="users"><div class="wrap">
+    <h2>Who uses it</h2>
+    <p>It suits schools, training centres, coaching businesses and company training teams. Each person signs in with one of three roles.</p>
+    <div class="grid">
+      <article class="card admin"><h3>Admin</h3><p>The owner or manager of the platform. Controls people, content, payments and settings.</p><a href="#admin">See the admin flow</a></article>
+      <article class="card teach"><h3>Instructor</h3><p>A teacher or trainer. Builds lessons, questions and courses, and follows their students.</p><a href="#instructor">See the instructor flow</a></article>
+      <article class="card learn"><h3>Student</h3><p>A learner. Watches lessons, answers questions and earns certificates.</p><a href="#student">See the student flow</a></article>
+    </div>
+  </div></section>
+
+  <section><div class="wrap">
+    <h2>How the three work together</h2>
+    <div class="handoff">
+      <div class="teach"><b>Instructor builds</b>Questions, lessons and a course.</div>
+      <div class="admin"><b>Admin publishes</b>Checks the course and makes it live.</div>
+      <div class="learn"><b>Student learns</b>Watches, answers and progresses.</div>
+      <div class="teach"><b>Instructor reviews</b>Grades drawings and replies.</div>
+    </div>
+  </div></section>
+
+  <section id="admin" class="flow admin"><div class="wrap">
+    <header><h2>Admin flow</h2>
+    <p>Set up the platform, then keep its quality high.</p></header>
+    <ol>
+      <li><b>Set up the platform</b><span>Choose site settings and create categories for courses, lessons and questions.</span></li>
+      <li><b>Manage people</b><span>Approve instructor sign-ups and manage instructor and student accounts.</span></li>
+      <li><b>Create plans</b><span>Offer subscription plans and take payment by Razorpay, Stripe, PayPal or manual confirmation.</span></li>
+      <li><b>Approve and publish courses</b><span>Check courses from instructors, ask for changes or publish them.</span></li>
+      <li><b>Review answers</b><span>See student submissions and grade drawing answers.</span></li>
+      <li><b>Track results</b><span>Follow payments, reports and contact messages.</span></li>
+    </ol>
+  </div></section>
+
+  <section id="instructor" class="flow teach"><div class="wrap">
+    <header><h2>Instructor flow</h2>
+    <p>Turn what you know into a course.</p></header>
+    <ol>
+      <li><b>Register and get approved</b><span>Apply as an instructor. An admin approves the account.</span></li>
+      <li><b>Build a question bank</b><span>Write choice, image, hotspot, puzzle and drawing questions.</span></li>
+      <li><b>Make video lessons</b><span>Add a video and place questions on its timeline.</span></li>
+      <li><b>Assemble a course</b><span>Arrange lessons in order and submit the course for approval.</span></li>
+      <li><b>Teach your students</b><span>Add or enrol students and follow their progress.</span></li>
+      <li><b>Give feedback</b><span>Grade drawings from your courses. Students are notified.</span></li>
+    </ol>
+  </div></section>
+
+  <section id="student" class="flow learn"><div class="wrap">
+    <header><h2>Student flow</h2>
+    <p>Learn at your own pace, on a computer or phone.</p></header>
+    <ol>
+      <li><b>Create an account</b><span>Register and sign in.</span></li>
+      <li><b>Find a course</b><span>Browse the catalogue and save courses you like.</span></li>
+      <li><b>Enrol or subscribe</b><span>Join free courses directly, or choose a plan.</span></li>
+      <li><b>Watch and answer</b><span>Answer questions during the video and retry where allowed.</span></li>
+      <li><b>Follow your progress</b><span>Continue where you stopped and get notified about reviews.</span></li>
+      <li><b>Earn a certificate</b><span>Finish the course, then share a certificate anyone can <a href="verify-certificate">verify</a>.</span></li>
+    </ol>
+  </div></section>
+
+  <div class="wrap cta">
+    <h2>Ready to begin?</h2>
+    <p>Browse the courses or create your free account.</p>
+    <div class="actions"><a class="btn main" href="register">Create student account</a><a class="btn" href="courses">Browse courses</a></div>
+  </div>
+</main>
+<footer><div class="wrap">Video LMS. Learning for students, tools for teachers, control for admins.</div></footer>
+<script>
+document.querySelectorAll('.question button').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var ok = btn.hasAttribute('data-ok');
+    document.querySelectorAll('.question button').forEach(function (b) { b.className = ''; });
+    btn.className = ok ? 'ok' : 'no';
+    document.querySelector('.question p').textContent = ok ? 'Correct. The lesson continues.' : 'Not quite. Try again.';
+    document.querySelector('.bar b').style.width = ok ? '78%' : '46%';
+  });
+});
+</script>
+</body>
+</html>

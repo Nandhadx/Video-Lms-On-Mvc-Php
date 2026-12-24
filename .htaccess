@@ -1,0 +1,17 @@
+Options -Indexes
+RewriteEngine On
+
+RewriteRule ^(?:app|config|core|database|docs|marketplace|routes|storage|tests|tools|uploads|vendor|views|release-packages)(?:/|$) - [F,NC,L]
+RewriteRule (^|/)\. - [F,NC,L]
+RewriteRule \.(?:env|ini|log|sql|bak|old)$ - [F,NC,L]
+
+RewriteCond %{THE_REQUEST} \s/+public(?:/|\s) [NC]
+RewriteRule ^public(?:/|$) - [F,L]
+
+RewriteRule ^assets/(.*)$ public/assets/$1 [L]
+
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+RewriteRule ^ index.php [QSA,L]

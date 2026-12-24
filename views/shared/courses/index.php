@@ -1,0 +1,34 @@
+<?php $ab = ['draft'=>'secondary','pending'=>'warning','approved'=>'success','rejected'=>'danger','changes_requested'=>'info']; $isAdmin = $prefix === 'admin'; ?>
+<div class="page-header"><div><h1 class="page-title">Courses</h1><div class="page-subtitle">Manage your course catalog and publishing workflow.</div></div><a class="btn btn-primary" href="<?= e(url("$prefix/courses/create")) ?>"><i data-lucide="plus" style="width:16px"></i> Add course</a></div>
+<form class="card card-body shadow-sm mb-3" method="get"><div class="row g-2 align-items-end">
+  <div class="col-md-3"><label class="form-label small">Search</label><input class="form-control form-control-sm" name="q" value="<?= e($_GET['q'] ?? '') ?>" placeholder="Title or slug…"></div>
+  <div class="col-md-2"><label class="form-label small">Category</label><select class="form-select form-select-sm" name="category"><option value="">All</option><?php foreach ($categories as $c): ?><option value="<?= (int)$c['id'] ?>" <?= (int)($_GET['category'] ?? 0) === $c['id'] ? 'selected' : '' ?>><?= e($c['label']) ?></option><?php endforeach; ?></select></div>
+  <?php if ($isAdmin): ?><div class="col-md-2"><label class="form-label small">Instructor</label><select class="form-select form-select-sm" name="instructor"><option value="">All</option><?php foreach ($instructors as $i): ?><option value="<?= (int)$i['id'] ?>" <?= (int)($_GET['instructor'] ?? 0) === (int)$i['id'] ? 'selected' : '' ?>><?= e($i['name']) ?></option><?php endforeach; ?></select></div><?php endif; ?>
+  <div class="col-md-1"><label class="form-label small">Level</label><select class="form-select form-select-sm" name="level"><option value="">All</option><?php foreach (['beginner','intermediate','advanced'] as $x): ?><option value="<?= $x ?>" <?= ($_GET['level'] ?? '') === $x ? 'selected' : '' ?>><?= ucfirst($x) ?></option><?php endforeach; ?></select></div>
+  <div class="col-md-1"><label class="form-label small">Price</label><select class="form-select form-select-sm" name="price"><option value="">All</option><option value="free" <?= ($_GET['price'] ?? '') === 'free' ? 'selected' : '' ?>>Free</option><option value="paid" <?= ($_GET['price'] ?? '') === 'paid' ? 'selected' : '' ?>>Paid</option></select></div>
+  <div class="col-md-2"><label class="form-label small">Approval</label><select class="form-select form-select-sm" name="approval"><option value="">All</option><?php foreach ($ab as $k => $_): ?><option value="<?= $k ?>" <?= ($_GET['approval'] ?? '') === $k ? 'selected' : '' ?>><?= e(str_replace('_', ' ', ucfirst($k))) ?></option><?php endforeach; ?></select></div>
+  <div class="col-md-1"><label class="form-label small">Publish</label><select class="form-select form-select-sm" name="publish"><option value="">All</option><option value="published" <?= ($_GET['publish'] ?? '') === 'published' ? 'selected' : '' ?>>Live</option><option value="unpublished" <?= ($_GET['publish'] ?? '') === 'unpublished' ? 'selected' : '' ?>>Off</option></select></div>
+  <div class="col-md-2"><label class="form-label small">Created from</label><input type="date" class="form-control form-control-sm" name="from" value="<?= e($_GET['from'] ?? '') ?>"></div>
+  <div class="col-md-2"><label class="form-label small">to</label><input type="date" class="form-control form-control-sm" name="to" value="<?= e($_GET['to'] ?? '') ?>"></div>
+  <div class="col-md-2 d-flex gap-1"><button class="btn btn-sm btn-primary flex-fill">Filter</button><a class="btn btn-sm btn-outline-secondary" href="<?= e(url("$prefix/courses")) ?>">Reset</a></div>
+</div></form>
+<form method="post" action="<?= e(url("$prefix/courses/bulk")) ?>" id="bulk-form"><?= csrf_field() ?>
+  <div class="d-flex gap-2 mb-2"><select name="action" class="form-select form-select-sm w-auto"><option value="">Bulk action…</option><?php if ($isAdmin): ?><option value="publish">Publish</option><option value="unpublish">Unpublish</option><?php endif; ?><option value="delete">Delete</option></select><button class="btn btn-sm btn-outline-secondary" type="submit">Apply</button></div>
+  <div class="card shadow-sm"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+    <thead class="table-light"><tr><th style="width:32px"><input type="checkbox" id="check-all" aria-label="Select all"></th>
+      <th><?php $sortKey='title'; $sortLabel='Course'; include ROOT_PATH.'/views/components/sort_link.php'; ?></th><?php if ($isAdmin): ?><th>Instructor</th><?php endif; ?><th>Level</th>
+      <th><?php $sortKey='price'; $sortLabel='Price'; include ROOT_PATH.'/views/components/sort_link.php'; ?></th><th>Lessons</th><th>Students</th>
+      <th><?php $sortKey='approval'; $sortLabel='Approval'; include ROOT_PATH.'/views/components/sort_link.php'; ?></th><th><?php $sortKey='publish'; $sortLabel='Live'; include ROOT_PATH.'/views/components/sort_link.php'; ?></th><th class="text-end">Actions</th></tr></thead><tbody>
+    <?php if (!$rows): ?><tr><td colspan="10" class="text-center text-muted py-5">No courses found.</td></tr><?php endif; ?>
+    <?php foreach ($rows as $r): ?><tr><td><input type="checkbox" class="row-check" name="ids[]" value="<?= (int)$r['id'] ?>"></td>
+      <td><?= e(mb_strimwidth($r['title'], 0, 55, '…')) ?><?= $r['is_featured'] ? ' <span class="badge text-bg-warning">★</span>' : '' ?><div class="small text-muted"><?= e($r['category_name'] ?? '') ?></div></td>
+      <?php if ($isAdmin): ?><td><?= e($r['instructor_name'] ?? '—') ?></td><?php endif; ?><td><?= e(ucfirst($r['level'])) ?></td>
+      <td><?php if ($r['is_free']): ?><span class="badge text-bg-success">Free</span><?php elseif ($r['discount_price'] !== null): ?><s class="text-muted small"><?= e(money($r['price'])) ?></s> <?= e(money($r['discount_price'])) ?><?php else: ?><?= e(money($r['price'])) ?><?php endif; ?></td>
+      <td><?= (int)$r['lesson_count'] ?></td><td><?= (int)$r['enrollment_count'] ?></td>
+      <td><span class="badge text-bg-<?= $ab[$r['approval_status']] ?>"><?= e(str_replace('_', ' ', $r['approval_status'])) ?></span></td>
+      <td><span class="badge text-bg-<?= $r['publish_status'] === 'published' ? 'success' : 'secondary' ?>"><?= $r['publish_status'] === 'published' ? 'live' : 'off' ?></span></td>
+      <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-secondary" href="<?= e(url("$prefix/courses/{$r['id']}")) ?>">View</a>
+        <a class="btn btn-sm btn-outline-primary" href="<?= e(url("$prefix/courses/{$r['id']}/edit")) ?>">Edit</a>
+        <button type="button" class="btn btn-sm btn-outline-danger js-delete" data-url="<?= e(url("$prefix/courses/{$r['id']}/delete")) ?>" data-name="<?= e($r['title']) ?>">Delete</button></td></tr><?php endforeach; ?>
+    </tbody></table></div></div></form>
+<?php include ROOT_PATH . '/views/components/pagination.php'; ?>

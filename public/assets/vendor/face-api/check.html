@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><title>face-api self-test</title>
+<body style="font-family:system-ui;max-width:42rem;margin:2rem auto"><h1>face-api self-test</h1><pre id="out">Running…</pre>
+<script>
+var out = document.getElementById('out'), lines = [];
+function log(m) { lines.push(m); out.textContent = lines.join('\n'); }
+log('Secure context (camera allowed): ' + window.isSecureContext);
+log('Camera API present: ' + !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia));
+var s = document.createElement('script'); s.src = 'face-api.min.js';
+s.onerror = function () { log('FAIL  face-api.min.js not found next to this page'); };
+s.onload = function () {
+  var f = window.faceapi; if (!f) { log('FAIL  script loaded but window.faceapi is undefined'); return; }
+  log('OK    library loaded' + (f.version ? ' (version ' + (f.version.faceapi || JSON.stringify(f.version)) + ')' : ''));
+  log('tf backend: ' + (f.tf && f.tf.getBackend ? f.tf.getBackend() : 'n/a'));
+  (f.tf && f.tf.ready ? f.tf.ready() : Promise.resolve()).then(function () {
+    var nets = [['ssdMobilenetv1', f.nets.ssdMobilenetv1], ['faceLandmark68Net', f.nets.faceLandmark68Net], ['faceRecognitionNet', f.nets.faceRecognitionNet]];
+    return nets.reduce(function (p, n) {
+      return p.then(function () { return n[1].loadFromUri('models').then(function () { log('OK    model ' + n[0]); }, function (e) { log('FAIL  model ' + n[0] + ': ' + (e && e.message)); }); });
+    }, Promise.resolve());
+  }).then(function () { log('Done. If every line is OK, the files are correct.'); });
+};
+document.head.appendChild(s);
+</script></body>
